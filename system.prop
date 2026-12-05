@@ -11,24 +11,13 @@ pm.dexopt.shared=speed
 pm.dexopt.bg-dexopt=speed-profile
 pm.dexopt.ab-ota=speed-profile
 
-# Audio frame & AAudio MMAP tuning
-audio.deep_buffer.media=true
-audio.offload.video=true
-audio.offload.min.duration.secs=30
+# Audio playback and volume
 audio.offload.gapless.enabled=true
-aaudio.mmap_policy=2
-aaudio.mmap_exclusive_policy=2
 aaudio.hw_burst_min_usec=2000
-ro.audio.monitorRotation=true
-ro.config.media_vol_default=10
 ro.config.media_vol_steps=25
-ro.config.vc_call_vol_steps=11
 
-# Telephony framework config
-persist.radio.multisim.config=dsds
-ro.telephony.default_network=33,33
+# Legacy MediaTek SIM count
 ro.telephony.sim.count=2
-telephony.active_modems.max_count=2
 
 # Dalvik/ART Heap
 dalvik.vm.heapstartsize=16m
