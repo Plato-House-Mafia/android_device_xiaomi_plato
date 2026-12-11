@@ -50,3 +50,8 @@ ro.max.fling_velocity=12000
 
 # Power & Misc Optimization
 ro.vendor.mtk_power_ext_ctrl=1
+
+# Infinity X
+ro.product.marketname=Xiaomi 12T
+ro.infinity.soc=MediaTek Dimensity 8100-Ultra
+ro.infinity.camera=108MP + 8MP + 2MP & 20MP
