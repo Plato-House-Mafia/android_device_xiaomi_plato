@@ -1,0 +1,20 @@
+# Unpinned firmware from HyperOS OS2.0.219.0.VLQMIXM (plato) fastboot package
+
+apusys.img;AB
+audio_dsp.img;AB
+ccu.img;AB
+dpm.img;AB
+gpueb.img;AB
+gz.img;AB
+lk.img;AB|9ee8a49ed16f3d3e17d65ce3893aea80fe988ce5
+mcf_ota.img;AB
+mcupm.img;AB
+md1img.img;AB
+mvpu_algo.img;AB
+pi_img.img;AB
+preloader_plato.bin:preloader_raw.img;AB|544f0a12fff598ed1866b695398d3b193b3ffc58
+scp.img;AB
+spmfw.img;AB
+sspm.img;AB
+tee.img;AB
+vcp.img;AB
