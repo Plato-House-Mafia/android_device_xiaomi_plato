@@ -20,6 +20,11 @@ $(call soong_config_set_bool,surfaceflinger,register_displayservice,true)
 # Fingerprint
 TARGET_HAS_UDFPS := true
 
+# The allocator needs the plato kernel backport of MADV_DONTNEED_LOCKED.
+$(call soong_config_set_bool,bionic,use_hardened_malloc,true)
+PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/init/init.plato.allocator.rc:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/init/init.plato.allocator.rc
+
 # NFC
 PRODUCT_PACKAGES += \
     com.android.nfc_extras \

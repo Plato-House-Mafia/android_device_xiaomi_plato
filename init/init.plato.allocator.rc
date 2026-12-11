@@ -1,0 +1,3 @@
+# Guard mappings used by hardened_malloc.
+on init
+    write /proc/sys/vm/max_map_count 1048576
