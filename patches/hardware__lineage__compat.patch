@@ -1,0 +1,54 @@
+diff --git a/Android.bp b/Android.bp
+index 036cbec..263bd5b 100644
+--- a/Android.bp
++++ b/Android.bp
+@@ -346,7 +346,7 @@ cc_library {
+ cc_library {
+     name: "libgui_shim_vendor",
+     defaults: ["libgui_shim_defaults"],
+-    shared_libs: ["libgui_vendor"],
++    shared_libs: ["libgui"],
+     vendor: true,
+ }
+ 
+@@ -355,7 +355,7 @@ cc_library_shared {
+     defaults: ["libgui_shim_defaults"],
+     srcs: ["libgui/BufferItemConsumer.cpp"],
+     shared_libs: [
+-        "libgui_vendor",
++        "libgui",
+         "libutils",
+     ],
+     compile_multilib: "64",
+@@ -674,11 +674,11 @@ cc_library_shared {
+ 
+ cc_library_shared {
+     name: "libwfdservice_shim",
++    defaults: ["system_android_media_audio_common_types_cpp_shared"],
+     shared_libs: [
+-        "android.media.audio.common.types-V5-cpp",
+         "audioclient-types-aidl-cpp",
+         "libaudioclient",
+-        "libaudiofoundation",
++        "libaudiofoundation_system",
+         "libutils",
+     ],
+     srcs: ["libwfdservice/libwfdservice_shim.cpp"],
+@@ -880,7 +880,7 @@ cc_prebuilt_library_shared {
+ }
+ 
+ cc_prebuilt_library_shared {
+-    name: "libprotobuf-cpp-full-21.12-vendorcompat",
++    name: "libprotobuf-cpp-full-21.12-vendorcompat-lineage",
+     stem: "libprotobuf-cpp-full-21.12",
+     vendor: true,
+     strip: {
+@@ -905,7 +905,7 @@ cc_prebuilt_library_shared {
+ }
+ 
+ cc_prebuilt_library_shared {
+-    name: "libprotobuf-cpp-lite-21.12-vendorcompat",
++    name: "libprotobuf-cpp-lite-21.12-vendorcompat-lineage",
+     stem: "libprotobuf-cpp-lite-21.12",
+     vendor: true,
+     strip: {

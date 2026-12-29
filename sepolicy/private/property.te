@@ -1,0 +1,3 @@
+# Legacy, non-vendor-prefixed names queried by the camera provider.
+system_restricted_prop(plato_camera_tuning_prop)
+get_prop(hal_camera_server, plato_camera_tuning_prop)

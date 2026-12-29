@@ -1,0 +1,48 @@
+diff --git a/aidl/VibratorCL/Vibrator.h b/aidl/VibratorCL/Vibrator.h
+index b99e016..3177d41 100644
+--- a/aidl/VibratorCL/Vibrator.h
++++ b/aidl/VibratorCL/Vibrator.h
+@@ -34,6 +34,7 @@
+ 
+ #pragma once
+ 
++#include <memory>
+ #include <aidl/android/hardware/vibrator/BnVibrator.h>
+ #include <thread>
+ #include <unordered_map>
+diff --git a/aidl/VibratorOL/Vibrator.h b/aidl/VibratorOL/Vibrator.h
+index 1a4f22a..ad02745 100644
+--- a/aidl/VibratorOL/Vibrator.h
++++ b/aidl/VibratorOL/Vibrator.h
+@@ -33,6 +33,7 @@
+ 
+ #pragma once
+ 
++#include <memory>
+ #include <aidl/android/hardware/vibrator/BnVibrator.h>
+ #include <thread>
+ #include <mutex>
+diff --git a/aidl/VibratorSelector/VibratorSelector.h b/aidl/VibratorSelector/VibratorSelector.h
+index 3076c44..cd4770d 100644
+--- a/aidl/VibratorSelector/VibratorSelector.h
++++ b/aidl/VibratorSelector/VibratorSelector.h
+@@ -36,6 +36,7 @@
+ #ifndef VIBRATOR_SELECTOR_H
+ #define VIBRATOR_SELECTOR_H
+ 
++#include <memory>
+ #include <vector>
+ #include <expat.h>
+ 
+diff --git a/aidl/include/Vibrator.h b/aidl/include/Vibrator.h
+index 6d10441..a2e18c8 100644
+--- a/aidl/include/Vibrator.h
++++ b/aidl/include/Vibrator.h
+@@ -33,6 +33,7 @@
+ 
+ #pragma once
+ 
++#include <memory>
+ #include <aidl/android/hardware/vibrator/BnVibrator.h>
+ #include <thread>
+ 

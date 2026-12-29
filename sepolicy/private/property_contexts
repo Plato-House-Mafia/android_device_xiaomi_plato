@@ -1,0 +1,5 @@
+persist.camera.Ldc.face u:object_r:plato_camera_tuning_prop:s0 exact string
+persist.camera.Ldc.face.update u:object_r:plato_camera_tuning_prop:s0 exact string
+persist.camera.aiscene u:object_r:plato_camera_tuning_prop:s0 exact string
+persist.ldc.face.draw.get u:object_r:plato_camera_tuning_prop:s0 exact string
+persist.ldc.face.draw.update u:object_r:plato_camera_tuning_prop:s0 exact string

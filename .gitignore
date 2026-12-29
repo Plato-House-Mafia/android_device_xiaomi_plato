@@ -1,0 +1,4 @@
+/kernel-6.12/
+/.kernel-stage-*/
+/plato-local.mk
+/.plato-local/

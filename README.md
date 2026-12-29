@@ -1,32 +1,63 @@
-SPDX-FileCopyrightText: The LineageOS Project
+# Xiaomi 12T (plato) · GrapheneOS QPR2
 
-Device configuration for Xiaomi 12T
-=============================================================
+Sync the public kernel at kernel/xiaomi/mt6895. Install Android Clang r639965
+and supply the matching Mali arch10.8 CSF, signing keys and an earlier trusted
+signed target-files archive. See plato-local.mk.example for local path overrides.
+Copy that file to plato-local.mk to use a separate CSF file. The stock vendor
+firmware in the development checkout has a different hash.
 
-The Xiaomi 12T (codenamed _"plato"_) is an upper mid-range smartphone from Xiaomi.
+From the Android root:
 
-It was announced and released in October 2022.
+```bash
+source build/envsetup.sh
+lunch plato cp4a user
+m -j4
+```
 
-## Device specifications
+Android.mk attaches the kernel to the product image dependencies and the
+verified release to droid. Use m plato-kernel for kernel outputs only and
+m plato-release for signed target files and verified images. Individual
+image targets do not run the release signer. Use the verified-images directory
+under OUT_DIR/plato-releases for publication. The release signer checks the
+existing Plato platform and AVB key fingerprints and the previous APK signers.
+A new distributor must configure their own trusted signing identity.
 
-Basic   | Spec Sheet
--------:|:-------------------------
-SoC     | Mediatek Dimensity 8100 Ultra (MT6895)
-CPU     | Octa-core (4x2.85 GHz Cortex-A78 & 4x2.0 GHz Cortex-A55)
-GPU     | Mali-G610 MC6
-Memory  | 8GB, LPDDR5
-Storage | 128/256GB, UFS 3.1
-Shipped Android Version | 12
-Battery | Non-removable Li-Po 5000 mAh battery
-Dimensions | 163.1 x 75.9 x 8.6 mm (6.42 x 2.99 x 0.34 in)
-Display Type | AMOLED, 68B colors, 120Hz, HDR10+, 500 nits (typ), 900 nits (peak)
-Display Size | 6.67 inches, 107.4 cm2 (~86.7% screen-to-body ratio)
-Display Resolution | 1220 x 2712 pixels, 20:9 ratio (~446 ppi density)
-Rear Camera 1 | 108 MP, f/1.7, 24mm (wide), 1/1.67", 0.64µm, PDAF, OIS
-Rear Camera 2 | 8 MP, f/2.2, 120˚ (ultrawide), 1/4.0", 1.12µm
-Rear Camera 3 | 2 MP, f/2.4, (macro)
-Front Camera | 20 MP, f/2.2, (wide), 1/3.47", 0.8µm
+Kernel outputs stay in the product object directory. Kbuild checks dependencies
+each invocation. The host needs GNU make, rsync, kmod, Python 3.11+, dtc
+or Android's dtc prebuilt, and the dependencies listed by the kernel project.
+The PORTING-QPR2.md log describes previous builds.
 
-## Device picture
+## Source layout
 
-![Xiaomi 12T](https://i02.appmifile.com/898_operator_sg/26/08/2022/fc94660da1d6dd006f7589327bb72813.png "Xiaomi 12T in blue, white and black")
+Use branch 17-qpr2 for these repositories.
+
+    android_device_xiaomi_plato             device/xiaomi/plato
+    android_device_xiaomi_mt6895-common     device/xiaomi/mt6895-common
+    android_device_xiaomi_plato-bootjars    device/xiaomi/plato-bootjars
+    android_device_xiaomi_plato-miuicamera  device/xiaomi/plato-miuicamera
+    android_device_mediatek_sepolicy_vndr   device/mediatek/sepolicy_vndr
+    android_hardware_mediatek               hardware/mediatek
+    android_hardware_xiaomi                 hardware/xiaomi
+
+Use branch plato-6.12 for the kernel at kernel/xiaomi/mt6895.
+Supply matching proprietary vendor trees separately, including the R54
+graphics libraries, updated HAL binaries and patched camera APK.
+
+Before lunch, from a clean Android source root with matching revisions,
+check patches/bases.txt, then run in Bash:
+
+```bash
+(
+  set -e
+  p="$PWD/device/xiaomi/plato/patches"
+  for mode in check apply; do
+    while read -r path base; do
+      test "$(git -C "$path" rev-parse HEAD)" = "$base"
+      opts=()
+      if [ "$mode" = check ]; then opts=(--check); fi
+      git -C "$path" apply "${opts[@]}" "$p/${path//\//__}.patch"
+    done < "$p/bases.txt"
+  done
+  device/xiaomi/plato-bootjars/restore.sh
+)
+```

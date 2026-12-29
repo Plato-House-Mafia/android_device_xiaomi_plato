@@ -4,4 +4,4 @@
 #
 
 PRODUCT_MAKEFILES := \
-    $(LOCAL_DIR)/infinity_plato.mk
+    $(LOCAL_DIR)/plato.mk

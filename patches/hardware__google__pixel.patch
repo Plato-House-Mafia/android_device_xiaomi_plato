@@ -1,0 +1,41 @@
+diff --git a/fastboot/Android.bp b/fastboot/Android.bp
+index ee1cda3..b46fbb3 100644
+--- a/fastboot/Android.bp
++++ b/fastboot/Android.bp
+@@ -19,6 +19,10 @@ package {
+ 
+ cc_library {
+     name: "android.hardware.fastboot@1.1-impl.pixel",
++    enabled: select(soong_config_variable("plato", "without_pixel_citadel"), {
++        true: false,
++        default: true,
++    }),
+     recovery: true,
+     srcs: [
+         "Fastboot.cpp",
+@@ -46,6 +50,10 @@ cc_library {
+ 
+ cc_binary {
+     name: "android.hardware.fastboot-service.pixel_recovery",
++    enabled: select(soong_config_variable("plato", "without_pixel_citadel"), {
++        true: false,
++        default: true,
++    }),
+     init_rc: ["android.hardware.fastboot-service.pixel_recovery.rc"],
+     vintf_fragments: ["android.hardware.fastboot-service.pixel.xml"],
+     recovery: true,
+diff --git a/recovery/Android.bp b/recovery/Android.bp
+index 4c74b84..85b643f 100644
+--- a/recovery/Android.bp
++++ b/recovery/Android.bp
+@@ -4,6 +4,10 @@ package {
+ 
+ cc_library_static {
+     name: "librecovery_ui_pixel",
++    enabled: select(soong_config_variable("plato", "without_pixel_citadel"), {
++        true: false,
++        default: true,
++    }),
+     owner: "google",
+     cflags: [
+         "-Wall",

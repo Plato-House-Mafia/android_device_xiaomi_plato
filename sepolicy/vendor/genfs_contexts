@@ -1,0 +1,2 @@
+# Read-only Mali capability queried during graphics initialization.
+genfscon sysfs /module/mali_kbase/parameters/large_page_conf u:object_r:sysfs_gpu:s0

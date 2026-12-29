@@ -1,0 +1,6 @@
+# Copy to plato-local.mk for local overrides. Use paths relative to Android TOP.
+PLATO_KERNEL_SRC := kernel/xiaomi/mt6895
+PLATO_CLANG := prebuilts/clang/host/linux-x86/clang-r639965
+PLATO_CSF := keys/plato-local/mali_csffw.bin
+PLATO_KEYS := keys/plato-local
+PLATO_REFERENCE := keys/plato-local/reference.zip

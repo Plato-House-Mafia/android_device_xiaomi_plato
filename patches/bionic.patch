@@ -1,0 +1,29 @@
+diff --git a/libc/bionic/malloc_common.cpp b/libc/bionic/malloc_common.cpp
+index 7032b8e..97bd289 100644
+--- a/libc/bionic/malloc_common.cpp
++++ b/libc/bionic/malloc_common.cpp
+@@ -449,8 +449,13 @@ static constexpr MallocDispatch __scudo_malloc_dispatch __attribute__((unused))
+ static const MallocDispatch* native_allocator_dispatch;
+ 
+ #if defined(IS_DEBUGGABLE_BUILD) && defined(__aarch64__)
+-static bool is_VA_39_bit() {
+-  size_t size = 1L << 40;
++extern "C" size_t h_malloc_slab_reservation();
++
++static bool insufficient_allocator_va() {
++  // Probe the actual compact reservation on Plato. Keep the upstream
++  // 1 TiB VA probe for normal builds.
++  const size_t reservation = h_malloc_slab_reservation();
++  const size_t size = reservation < (1UL << 39) ? reservation : (1UL << 40);
+   void* addr = mmap(nullptr, size, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+   if (addr == MAP_FAILED) {
+     return true;
+@@ -492,7 +497,7 @@ static bool is_hardened_malloc_disabled_via_proc_attr() {
+ void InitNativeAllocatorDispatch(libc_globals* globals) {
+   bool hardened_impl = true;
+ #if defined(IS_DEBUGGABLE_BUILD) && defined(__aarch64__)
+-  hardened_impl = !is_VA_39_bit();
++  hardened_impl = !insufficient_allocator_va();
+ #endif
+ 
+   int prog_id = 0;

@@ -1,0 +1,29 @@
+diff --git a/scripts/check_boot_jars/package_allowed_list.txt b/scripts/check_boot_jars/package_allowed_list.txt
+index d13678f..6a6f38b 100644
+--- a/scripts/check_boot_jars/package_allowed_list.txt
++++ b/scripts/check_boot_jars/package_allowed_list.txt
+@@ -212,3 +212,24 @@ com\.google\.wear\..*
+ # Packages used for display offload in Wear OS
+ vendor\.google_clockwork\.displayoffload3
+ vendor\.google_clockwork\.displayoffload3\..*
++
++# Plato camera extensions and MediaTek telephony / IMS
++com\.camera\.camera2\.extensions
++com\.mediatek\.common\.util
++com\.mediatek\.dm
++com\.mediatek\.gba
++com\.mediatek\.gwsd
++com\.mediatek\.ims
++com\.mediatek\.ims\.internal
++com\.mediatek\.internal\.telephony
++com\.mediatek\.internal\.telephony\.cdma
++com\.mediatek\.internal\.telephony\.gsm
++com\.mediatek\.internal\.telephony\.imsphone
++com\.mediatek\.internal\.telephony\.selfactivation
++com\.mediatek\.provider
++com\.mediatek\.smartratswitch
++com\.mediatek\.telephony
++com\.xiaomi\.extensions
++com\.xiaomi\.extensions\.vendortag
++mediatek\.telecom
++mediatek\.telephony

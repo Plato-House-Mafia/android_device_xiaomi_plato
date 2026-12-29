@@ -1,0 +1,219 @@
+diff --git a/Android.bp b/Android.bp
+index 94ddd27..7dadc03 100644
+--- a/Android.bp
++++ b/Android.bp
+@@ -125,7 +125,7 @@ cc_prebuilt_library_shared {
+     target: {
+         android_arm64: {
+             srcs: [
+-                "proprietary/vendor/lib64/egl/libGLES_meow.so",
++                "r54/vendor/lib64/egl/libGLES_meow.so",
+             ],
+             shared_libs: [
+                 "libcutils",
+@@ -155,9 +155,10 @@ cc_prebuilt_library_shared {
+     target: {
+         android_arm64: {
+             srcs: [
+-                "proprietary/vendor/lib64/egl/libMEOW_data.so",
++                "r54/vendor/lib64/egl/libMEOW_data.so",
+             ],
+             shared_libs: [
++                "libc++",
+                 "libc",
+                 "libm",
+                 "libdl",
+@@ -179,7 +180,7 @@ cc_prebuilt_library_shared {
+     target: {
+         android_arm64: {
+             srcs: [
+-                "proprietary/vendor/lib64/egl/libMEOW_gift.so",
++                "r54/vendor/lib64/egl/libMEOW_gift.so",
+             ],
+             shared_libs: [
+                 "libFrameRecord",
+@@ -212,7 +213,7 @@ cc_prebuilt_library_shared {
+     target: {
+         android_arm64: {
+             srcs: [
+-                "proprietary/vendor/lib64/egl/libMEOW_qt.so",
++                "r54/vendor/lib64/egl/libMEOW_qt.so",
+             ],
+             shared_libs: [
+                 "libutils",
+@@ -242,7 +243,7 @@ cc_prebuilt_library_shared {
+     target: {
+         android_arm64: {
+             srcs: [
+-                "proprietary/vendor/lib64/egl/libMEOW_trace.so",
++                "r54/vendor/lib64/egl/libMEOW_trace.so",
+             ],
+             shared_libs: [
+                 "libcutils",
+@@ -272,29 +273,31 @@ cc_prebuilt_library_shared {
+     target: {
+         android_arm64: {
+             srcs: [
+-                "proprietary/vendor/lib64/egl/mt6895/libGLES_mali.so",
++                "r54/vendor/lib64/egl/mt6895/libGLES_mali.so",
+             ],
+             shared_libs: [
+-                "libnativewindow",
+-                "libutils",
++                "android.hardware.graphics.allocator-V2-ndk",
++                "libbinder_ndk",
+                 "liblog",
+-                "libdmabufheap",
+                 "libbase",
++                "libnativewindow",
++                "libutils",
++                "android.hardware.graphics.mapper@4.0",
++                "libgralloctypes",
++                "libhidlbase",
+                 "libion",
+                 "libged",
+-                "libgpu_aux",
+                 "libgpud",
+                 "libgralloc_extra",
+-                "libladder",
+                 "libgralloc_metadata",
+                 "libgralloctypes_mtk",
+                 "libcutils",
+-                "libz",
+-                "arm.graphics-V1-ndk_platform",
+-                "android.hardware.graphics.mapper@4.0",
+-                "libgralloctypes",
+-                "libhidlbase",
++                "libutilscallstack",
++                "libmtk_mali_user",
++                "libvndksupport",
+                 "libhardware",
++                "libdmabufheap",
++                "libz",
+                 "libc++",
+                 "libc",
+                 "libm",
+@@ -3053,7 +3056,7 @@ cc_prebuilt_library_shared {
+     target: {
+         android_arm64: {
+             srcs: [
+-                "proprietary/vendor/lib64/libged.so",
++                "r54/vendor/lib64/libged.so",
+             ],
+             shared_libs: [
+                 "libcutils",
+@@ -3126,11 +3129,12 @@ cc_prebuilt_library_shared {
+     target: {
+         android_arm64: {
+             srcs: [
+-                "proprietary/vendor/lib64/libgpud.so",
++                "r54/vendor/lib64/libgpud.so",
+             ],
+             shared_libs: [
+                 "libcutils",
+                 "libutils",
++                "libutilscallstack",
+                 "liblog",
+                 "libsync",
+                 "libhardware",
+@@ -3138,12 +3142,8 @@ cc_prebuilt_library_shared {
+                 "libgralloc_extra",
+                 "libhidlbase",
+                 "libgralloctypes",
+-                "android.hardware.graphics.common@1.1",
+-                "android.hardware.graphics.common@1.2",
+-                "android.hardware.graphics.mapper@2.0",
+-                "android.hardware.graphics.mapper@2.1",
+-                "android.hardware.graphics.mapper@3.0",
+-                "android.hardware.graphics.mapper@4.0",
++                "android.hardware.graphics.common-V7-ndk",
++                "android.hardware.graphics.allocator-V2-ndk",
+                 "libc++",
+                 "libc",
+                 "libm",
+@@ -9932,6 +9932,7 @@ cc_prebuilt_library_shared {
+                 "libcutils",
+                 "libgui",
+                 "libmedia",
++                "libstagefright_surface_utils",
+                 "libstagefright",
+                 "libstagefright_foundation",
+                 "libui",
+@@ -10410,29 +10411,11 @@ android_app_import {
+     system_ext_specific: true,
+ }
+ 
+-dex_import {
+-    name: "camerax-vendor-extensions",
+-    owner: "xiaomi",
+-    jars: [
+-        "proprietary/system/framework/camerax-vendor-extensions.jar",
+-    ],
+-}
+ 
+-dex_import {
+-    name: "mediatek-ims-base",
+-    owner: "xiaomi",
+-    jars: [
+-        "proprietary/system/framework/mediatek-ims-base.jar",
+-    ],
+-}
+ 
+-dex_import {
+-    name: "mediatek-telephony-base",
+-    owner: "xiaomi",
+-    jars: [
+-        "proprietary/system/framework/mediatek-telephony-base.jar",
+-    ],
+-}
++
++
++
+ 
+ dex_import {
+     name: "mediatek-ims-extension-plugin",
+@@ -11698,3 +11681,44 @@ install_symlink {
+     installed_location: "lib64/libpqpconfig.so",
+     symlink_target: "/vendor/lib64/mt6895/libpqpconfig.so",
+ }
++
++cc_prebuilt_library_shared {
++    name: "libMEOW_mfrc_ext",
++    compile_multilib: "64",
++    soc_specific: true,
++    strip: { none: true },
++    relative_install_path: "egl",
++    srcs: ["r54/vendor/lib64/egl/libMEOW_mfrc_ext.so"],
++    shared_libs: [
++                "libcutils",
++                "liblog",
++                "libutils",
++                "libGLES_meow",
++                "libbinder_ndk",
++                "libc++",
++                "libc",
++                "libm",
++                "libdl",
++            ],
++}
++
++cc_prebuilt_library_shared {
++    name: "libmtk_mali_user",
++    compile_multilib: "64",
++    soc_specific: true,
++    strip: { none: true },
++    srcs: ["r54/vendor/lib64/libmtk_mali_user.so"],
++    shared_libs: [
++                "libgralloc_extra",
++                "libutils",
++                "libutilscallstack",
++                "libcutils",
++                "liblog",
++                "libged",
++                "android.hardware.graphics.common@1.2",
++                "libc++",
++                "libc",
++                "libm",
++                "libdl",
++            ],
++}

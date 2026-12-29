@@ -1,0 +1,1 @@
+fs_use_task dmabuf u:object_r:plato_dmabuf_fs:s0;

@@ -1,0 +1,55 @@
+diff --git a/Android.bp b/Android.bp
+index 1cb24ee..1a6b341 100644
+--- a/Android.bp
++++ b/Android.bp
+@@ -24,7 +24,6 @@ common_cflags = [
+     "-DREGION_QUARANTINE_QUEUE_LENGTH=1024",
+     "-DREGION_QUARANTINE_SKIP_THRESHOLD=33554432", // 32MiB
+     "-DFREE_SLABS_QUARANTINE_RANDOM_LENGTH=32",
+-    "-DCONFIG_CLASS_REGION_SIZE=34359738368", // 32GiB
+     "-DN_ARENA=1",
+     "-DCONFIG_STATS=true",
+     "-DCONFIG_SELF_INIT=false",
+@@ -33,7 +32,10 @@ common_cflags = [
+ cc_defaults {
+     name: "hardened_malloc_defaults",
+     defaults: ["linux_bionic_supported"],
+-    cflags: common_cflags,
++    cflags: common_cflags + select(soong_config_variable("plato", "compact_malloc"), {
++        "enabled": ["-DCONFIG_CLASS_REGION_SIZE=1073741824"], // 1 GiB per class
++        default: ["-DCONFIG_CLASS_REGION_SIZE=34359738368"],
++    }),
+     conlyflags: ["-std=c23", "-Wmissing-prototypes"],
+     stl: "none",
+ }
+diff --git a/h_malloc.c b/h_malloc.c
+index 4032de4..b9b8326 100644
+--- a/h_malloc.c
++++ b/h_malloc.c
+@@ -314,6 +314,13 @@ struct size_class {
+ #define REAL_CLASS_REGION_SIZE (CLASS_REGION_SIZE * 2)
+ #define ARENA_SIZE (REAL_CLASS_REGION_SIZE * N_SIZE_CLASSES)
+ static const size_t slab_region_size = ARENA_SIZE * N_ARENA;
++
++#if defined(__ANDROID__) && defined(__aarch64__)
++size_t h_malloc_slab_reservation(void);
++size_t h_malloc_slab_reservation(void) {
++    return slab_region_size;
++}
++#endif
+ static_assert(PAGE_SIZE == 4096, "bitmap handling will need adjustment for other page sizes");
+ 
+ static void *get_slab(const struct size_class *c, size_t slab_size, const struct slab_metadata *metadata) {
+@@ -949,7 +956,12 @@ struct quarantine_info {
+ };
+ 
+ #define INITIAL_REGION_TABLE_SIZE 128
++// Keep the large-allocation table independent of compact slab reservations.
++#if defined(__ANDROID__) && CONFIG_CLASS_REGION_SIZE == 1073741824
++#define MAX_REGION_TABLE_SIZE (34359738368UL / PAGE_SIZE / sizeof(struct region_metadata))
++#else
+ #define MAX_REGION_TABLE_SIZE (CLASS_REGION_SIZE / PAGE_SIZE / sizeof(struct region_metadata))
++#endif
+ static_assert(MAX_REGION_TABLE_SIZE >= INITIAL_REGION_TABLE_SIZE,
+     "max region table smaller than initial region table");
+ 

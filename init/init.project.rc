@@ -34,5 +34,12 @@ on boot
     chmod 0664 /sys/class/mi_display/disp-DSI-0/brightness_clone
 	
     # camera flash led
-	chown system system /sys/class/flashlight_core/flashlight/torchbrightness
-    chmod 0666 /sys/class/flashlight_core/flashlight/torchbrightness
+	chown system camera /sys/class/flashlight_core/flashlight/torchbrightness
+    chmod 0660 /sys/class/flashlight_core/flashlight/torchbrightness
+
+# Clear the torch if CameraService exits without an OFF callback.
+on property:init.svc.cameraserver=restarting
+    write /sys/class/flashlight_core/flashlight/torchbrightness 0
+
+on property:init.svc.cameraserver=stopped
+    write /sys/class/flashlight_core/flashlight/torchbrightness 0

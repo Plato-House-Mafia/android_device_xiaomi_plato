@@ -1,0 +1,94 @@
+diff --git a/libs/gui/IProducerListener.cpp b/libs/gui/IProducerListener.cpp
+index 49952d3..c5dd123 100644
+--- a/libs/gui/IProducerListener.cpp
++++ b/libs/gui/IProducerListener.cpp
+@@ -242,6 +242,17 @@ bool BnProducerListener::needsReleaseNotify() {
+ void BnProducerListener::onBuffersDiscarded(const std::vector<int32_t>& /*discardedSlots*/,
+                                             const std::vector<uint64_t>& /*discardedBufferIds*/) {}
+ 
++// Older Xiaomi camera JNI listeners only supplied slot indices. Keep the
++// original symbol without adding a virtual slot or dispatching back into it.
++extern "C" void legacyDiscardedSlots(BnProducerListener* listener,
++                                     const std::vector<int32_t>& slots)
++        __asm__("_ZN7android18BnProducerListener18onBuffersDiscardedERKNSt3__16vectorIiNS1_9allocatorIiEEEE");
++
++extern "C" void legacyDiscardedSlots(BnProducerListener* listener,
++                                     const std::vector<int32_t>& slots) {
++    listener->BnProducerListener::onBuffersDiscarded(slots, {});
++}
++
+ bool BnProducerListener::needsAttachNotify() {
+     return true;
+ }
+diff --git a/libs/gui/Surface.cpp b/libs/gui/Surface.cpp
+index 4f972b5..3cfbfdf 100644
+--- a/libs/gui/Surface.cpp
++++ b/libs/gui/Surface.cpp
+@@ -124,6 +124,11 @@ void Surface::ProducerDeathListenerProxy::binderDied(const wp<IBinder>&) {
+     }
+ }
+ 
++// Keep the pre-SurfaceConfig constructor ABI for MediaTek video telephony.
++Surface::Surface(const sp<IGraphicBufferProducer>& bufferProducer, bool controlledByApp,
++                 const sp<IBinder>& surfaceControlHandle)
++      : Surface(bufferProducer, controlledByApp, surfaceControlHandle, std::nullopt) {}
++
+ Surface::Surface(const sp<IGraphicBufferProducer>& bufferProducer, bool controlledByApp,
+                  const sp<IBinder>& surfaceControlHandle,
+                  std::optional<IGraphicBufferProducer::SurfaceConfig> surfaceConfig)
+diff --git a/libs/gui/include/gui/Surface.h b/libs/gui/include/gui/Surface.h
+index f441796..da1932f 100644
+--- a/libs/gui/include/gui/Surface.h
++++ b/libs/gui/include/gui/Surface.h
+@@ -200,8 +200,11 @@ public:
+      */
+     explicit Surface(
+             const sp<IGraphicBufferProducer>& bufferProducer, bool controlledByApp = false,
+-            const sp<IBinder>& surfaceControlHandle = nullptr,
+-            std::optional<IGraphicBufferProducer::SurfaceConfig> surfaceConfig = std::nullopt);
++            const sp<IBinder>& surfaceControlHandle = nullptr);
++    explicit Surface(
++            const sp<IGraphicBufferProducer>& bufferProducer, bool controlledByApp,
++            const sp<IBinder>& surfaceControlHandle,
++            std::optional<IGraphicBufferProducer::SurfaceConfig> surfaceConfig);
+ 
+     static sp<Surface> create(const sp<IGraphicBufferProducer>& bufferProducer,
+                               bool controlledByApp = false,
+diff --git a/services/surfaceflinger/Scheduler/VsyncConfiguration.cpp b/services/surfaceflinger/Scheduler/VsyncConfiguration.cpp
+index 31fa054..3ab3070 100644
+--- a/services/surfaceflinger/Scheduler/VsyncConfiguration.cpp
++++ b/services/surfaceflinger/Scheduler/VsyncConfiguration.cpp
+@@ -47,6 +47,13 @@ std::optional<nsecs_t> getWorkDurationProperty(const char* name) {
+     return getProperty(name);
+ }
+ 
++// The delegating constructor cannot read members before initialization.
++// Keep -1 when neither property exists so each refresh rate gets its own budget.
++nsecs_t getEarlyDuration(const char* early, const char* late) {
++    if (const auto duration = getWorkDurationProperty(early)) return *duration;
++    return getWorkDurationProperty(late).value_or(-1);
++}
++
+ } // namespace
+ 
+ namespace android::scheduler::impl {
+@@ -366,11 +373,14 @@ WorkDuration::WorkDuration(Fps currentRefreshRate)
+       : WorkDuration(currentRefreshRate,
+                      getWorkDurationProperty("debug.sf.late.sf.duration").value_or(-1),
+                      getWorkDurationProperty("debug.sf.late.app.duration").value_or(-1),
+-                     getWorkDurationProperty("debug.sf.early.sf.duration").value_or(mSfDuration),
+-                     getWorkDurationProperty("debug.sf.early.app.duration").value_or(mAppDuration),
+-                     getWorkDurationProperty("debug.sf.earlyGl.sf.duration").value_or(mSfDuration),
+-                     getWorkDurationProperty("debug.sf.earlyGl.app.duration")
+-                             .value_or(mAppDuration),
++                     getEarlyDuration("debug.sf.early.sf.duration",
++                                      "debug.sf.late.sf.duration"),
++                     getEarlyDuration("debug.sf.early.app.duration",
++                                      "debug.sf.late.app.duration"),
++                     getEarlyDuration("debug.sf.earlyGl.sf.duration",
++                                      "debug.sf.late.sf.duration"),
++                     getEarlyDuration("debug.sf.earlyGl.app.duration",
++                                      "debug.sf.late.app.duration"),
+                      getWorkDurationProperty("debug.sf.hwc.min.duration").value_or(0)) {
+     validateSysprops();
+ }

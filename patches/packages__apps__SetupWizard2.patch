@@ -1,0 +1,93 @@
+diff --git a/java/app/grapheneos/setupwizard/Constants.kt b/java/app/grapheneos/setupwizard/Constants.kt
+index a42ea6a..c0e2487 100644
+--- a/java/app/grapheneos/setupwizard/Constants.kt
++++ b/java/app/grapheneos/setupwizard/Constants.kt
+@@ -1,9 +1,13 @@
+ package app.grapheneos.setupwizard
+ 
+ import android.content.Context
++import android.os.Build
+ 
+ const val APPLY_SIM_LANGUAGE_ON_ENTRY = true
+ const val USE_LEGACY_WIFI_SETUP = false
+ const val OEM_UNLOCKED_ACK_TIMER = 10 // seconds
+ 
++// Plato cannot safely relock. Keep the status warning read-only.
++internal val allowBootloaderSetup = Build.DEVICE != "plato"
++
+ lateinit var appContext: Context
+diff --git a/java/app/grapheneos/setupwizard/action/FinishActions.kt b/java/app/grapheneos/setupwizard/action/FinishActions.kt
+index 785083c..78d219d 100644
+--- a/java/app/grapheneos/setupwizard/action/FinishActions.kt
++++ b/java/app/grapheneos/setupwizard/action/FinishActions.kt
+@@ -1,5 +1,6 @@
+ package app.grapheneos.setupwizard.action
+ 
++import app.grapheneos.setupwizard.allowBootloaderSetup
+ import android.app.Activity
+ import android.app.ActivityManager
+ import android.content.pm.PackageManager
+@@ -15,13 +16,13 @@ object FinishActions {
+     private const val TAG = "FinishActions"
+ 
+     init {
+-        refreshOemUnlockStatus()
++        if (allowBootloaderSetup) refreshOemUnlockStatus()
+     }
+ 
+     fun finish(context: Activity, disableOemUnlocking: Boolean = false) {
+         Log.d(TAG, "finish")
+         // disable oem unlocking
+-        if (disableOemUnlocking) disableOemUnlockByUser()
++        if (allowBootloaderSetup && disableOemUnlocking) disableOemUnlockByUser()
+         // mark completion
+         if (SetupWizard.isPrimaryUser) {
+             // not needed in case of secondary user
+diff --git a/java/app/grapheneos/setupwizard/action/WelcomeActions.kt b/java/app/grapheneos/setupwizard/action/WelcomeActions.kt
+index bccfa44..1fdd4d0 100644
+--- a/java/app/grapheneos/setupwizard/action/WelcomeActions.kt
++++ b/java/app/grapheneos/setupwizard/action/WelcomeActions.kt
+@@ -1,5 +1,6 @@
+ package app.grapheneos.setupwizard.action
+ 
++import app.grapheneos.setupwizard.allowBootloaderSetup
+ import android.app.Activity
+ import android.app.AlertDialog
+ import android.content.DialogInterface
+@@ -112,6 +113,7 @@ object WelcomeActions {
+     }
+ 
+     fun rebootToBootloader() {
++        if (!allowBootloaderSetup) return
+         appContext.getSystemService(PowerManager::class.java)!!.reboot(REBOOT_REASON_BOOTLOADER)
+     }
+ 
+@@ -127,7 +129,7 @@ object WelcomeActions {
+             SetupWizard.next(activity)
+             return
+         }
+-        if (WelcomeData.oemUnlocked.value == true) {
++        if (allowBootloaderSetup && WelcomeData.oemUnlocked.value == true) {
+             SetupWizard.startActivity(activity, OemUnlockActivity::class.java)
+         } else {
+             SetupWizard.next(activity)
+diff --git a/java/app/grapheneos/setupwizard/data/FinishData.kt b/java/app/grapheneos/setupwizard/data/FinishData.kt
+index b2b8d84..a004f66 100644
+--- a/java/app/grapheneos/setupwizard/data/FinishData.kt
++++ b/java/app/grapheneos/setupwizard/data/FinishData.kt
+@@ -1,5 +1,6 @@
+ package app.grapheneos.setupwizard.data
+ 
++import app.grapheneos.setupwizard.allowBootloaderSetup
+ import android.os.Build
+ import androidx.lifecycle.MutableLiveData
+ import androidx.lifecycle.ViewModel
+@@ -15,7 +16,7 @@ object FinishData : ViewModel() {
+     // whether "Disable OEM Unlocking" checkbox should be visible
+     //     visible if bootloader is locked and user is primary
+     val disableOemUnlockingVisible =
+-        WelcomeData.oemUnlocked.value?.not() ?: false && SetupWizard.isPrimaryUser
++        allowBootloaderSetup && (WelcomeData.oemUnlocked.value?.not() ?: false && SetupWizard.isPrimaryUser)
+ 
+     init {
+         FinishActions

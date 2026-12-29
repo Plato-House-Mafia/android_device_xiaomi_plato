@@ -1,0 +1,121 @@
+diff --git a/core/java/android/os/VibratorInfo.java b/core/java/android/os/VibratorInfo.java
+index 33230de1d..dfcdc35e3 100644
+--- a/core/java/android/os/VibratorInfo.java
++++ b/core/java/android/os/VibratorInfo.java
+@@ -642,10 +642,15 @@ public class VibratorInfo implements Parcelable {
+                     && (Float.isNaN(resonantFrequencyHz) || (resonantFrequencyHz > 0));
+ 
+             if (!isValid) {
+-                Slog.e(TAG, "Invalid frequency profile received from HAL."
+-                        + " resonantFrequencyHz=" + resonantFrequencyHz
+-                        + ", frequenciesHz=" + Arrays.toString(frequenciesHz)
+-                        + ", outputAccelerationsGs=" + Arrays.toString(outputAccelerationsGs));
++                // Builder and HALs without frequency control use two null arrays.
++                // Keep reporting partial, mismatched and malformed profiles.
++                if (frequenciesHz != null || outputAccelerationsGs != null
++                        || (!Float.isNaN(resonantFrequencyHz) && resonantFrequencyHz <= 0)) {
++                    Slog.e(TAG, "Invalid frequency profile received from HAL."
++                            + " resonantFrequencyHz=" + resonantFrequencyHz
++                            + ", frequenciesHz=" + Arrays.toString(frequenciesHz)
++                            + ", outputAccelerationsGs=" + Arrays.toString(outputAccelerationsGs));
++                }
+ 
+                 mFrequenciesHz = null;
+                 mOutputAccelerationsGs = null;
+diff --git a/packages/SystemUI/multivalentTests/src/com/android/systemui/qs/tiles/impl/flashlight/domain/interactor/FlashlightTileUserActionInteractorTest.kt b/packages/SystemUI/multivalentTests/src/com/android/systemui/qs/tiles/impl/flashlight/domain/interactor/FlashlightTileUserActionInteractorTest.kt
+index 275cbe980..c011c268a 100644
+--- a/packages/SystemUI/multivalentTests/src/com/android/systemui/qs/tiles/impl/flashlight/domain/interactor/FlashlightTileUserActionInteractorTest.kt
++++ b/packages/SystemUI/multivalentTests/src/com/android/systemui/qs/tiles/impl/flashlight/domain/interactor/FlashlightTileUserActionInteractorTest.kt
+@@ -72,7 +72,7 @@ class FlashlightTileUserActionInteractorTest : SysuiTestCase() {
+ 
+     @EnableFlags(com.android.systemui.Flags.FLAG_FLASHLIGHT_STRENGTH)
+     @Test
+-    fun flagOn_handleClickToEnable_whenBinary_doesNothing() =
++    fun flagOn_handleClickToEnable_whenBinary_enables() =
+         kosmos.runTest {
+             assumeFalse(ActivityManager.isUserAMonkey())
+             val state by collectLastValue(flashlightInteractor.state)
+@@ -88,7 +88,7 @@ class FlashlightTileUserActionInteractorTest : SysuiTestCase() {
+ 
+             underTest.handleInput(click(FlashlightModel.Available.Binary(false)))
+ 
+-            assertThat(state).isEqualTo(FlashlightModel.Available.Binary(false))
++            assertThat(state).isEqualTo(FlashlightModel.Available.Binary(true))
+             verify(mockFlashlightDialogDelegate, never()).showDialog()
+         }
+ 
+@@ -130,7 +130,7 @@ class FlashlightTileUserActionInteractorTest : SysuiTestCase() {
+ 
+     @EnableFlags(com.android.systemui.Flags.FLAG_FLASHLIGHT_STRENGTH)
+     @Test
+-    fun flagOn_handleClickWhenEnabled_whenBinary_doesNothing() =
++    fun flagOn_handleClickWhenEnabled_whenBinary_disables() =
+         kosmos.runTest {
+             assumeFalse(ActivityManager.isUserAMonkey())
+             val state by collectLastValue(flashlightInteractor.state)
+@@ -150,7 +150,7 @@ class FlashlightTileUserActionInteractorTest : SysuiTestCase() {
+             // at this point the stage is set for the actual test
+             underTest.handleInput(click(enabledBinaryFlashlight))
+ 
+-            assertThat(state).isEqualTo(enabledBinaryFlashlight)
++            assertThat(state).isEqualTo(FlashlightModel.Available.Binary(false))
+             verify(mockFlashlightDialogDelegate, never()).showDialog()
+         }
+ 
+diff --git a/packages/SystemUI/src/com/android/systemui/qs/tiles/impl/flashlight/domain/interactor/FlashlightTileUserActionInteractor.kt b/packages/SystemUI/src/com/android/systemui/qs/tiles/impl/flashlight/domain/interactor/FlashlightTileUserActionInteractor.kt
+index 9ad7bc01b..705c84b99 100644
+--- a/packages/SystemUI/src/com/android/systemui/qs/tiles/impl/flashlight/domain/interactor/FlashlightTileUserActionInteractor.kt
++++ b/packages/SystemUI/src/com/android/systemui/qs/tiles/impl/flashlight/domain/interactor/FlashlightTileUserActionInteractor.kt
+@@ -48,10 +48,15 @@ constructor(
+                             !ActivityManager.isUserAMonkey() &&
+                                 input.data is FlashlightModel.Available.Level
+                         ) {
+-                            // Note: no Click response for Binary state. See ToggleClick.
+                             flashlightInteractor.get().setEnabled(true)
+                             // the ui code runs on the main thread
+                             flashlightDialogDelegate.get().showDialog(input.action.expandable)
++                        } else if (
++                            !ActivityManager.isUserAMonkey() &&
++                                data is FlashlightModel.Available.Binary
++                        ) {
++                            // Binary tiles advertise CLICK only.
++                            flashlightInteractor.get().setEnabled(!data.enabled)
+                         }
+                     } else { // preserve old behavior at the cost of some redundancy
+                         if (
+diff --git a/services/core/java/com/android/server/ext/SystemServerExt.java b/services/core/java/com/android/server/ext/SystemServerExt.java
+index f346c4730..3511fc92f 100644
+--- a/services/core/java/com/android/server/ext/SystemServerExt.java
++++ b/services/core/java/com/android/server/ext/SystemServerExt.java
+@@ -4,6 +4,7 @@ import android.content.Context;
+ import android.content.pm.PackageManager;
+ import android.os.Build;
+ import android.os.Handler;
++import android.os.Process;
+ import android.system.ErrnoException;
+ import android.system.Os;
+ import android.system.OsConstants;
+@@ -54,7 +55,22 @@ public final class SystemServerExt {
+             }
+ 
+             String[] abis = Build.SUPPORTED_64_BIT_ABIS;
+-            if (abis.length > 0 && "arm64".equals(VMRuntime.getInstructionSet(abis[0]))) {
++            if ("plato".equals(Build.DEVICE) && Build.IS_DEBUGGABLE && Process.is64Bit()) {
++                // Compact hardened_malloc fits below 512 GiB. Probe the actual
++                // named VMA in system_server instead of requesting 1 TiB.
++                try (var maps = java.nio.file.Files.lines(java.nio.file.Path.of("/proc/self/maps"),
++                        java.nio.charset.StandardCharsets.ISO_8859_1)) {
++                    if (maps.noneMatch(line -> line.endsWith("[anon:malloc slab region gap]"))) {
++                        new SystemErrorNotification("missing hardening",
++                                "hardened_malloc not detected in system_server",
++                                "The expected hardened_malloc slab mapping is missing.").show(context);
++                    }
++                } catch (java.io.IOException | java.io.UncheckedIOException | SecurityException e) {
++                    Slog.e("ARM_VA_CHECK", "Unable to check allocator mappings", e);
++                    new SystemErrorNotification("missing hardening",
++                            "Unable to verify hardened_malloc", Log.getStackTraceString(e)).show(context);
++                }
++            } else if (abis.length > 0 && "arm64".equals(VMRuntime.getInstructionSet(abis[0]))) {
+                 try {
+                     long size = 1L << 40;
+                     long addr = Os.mmap(0, size, OsConstants.PROT_NONE,

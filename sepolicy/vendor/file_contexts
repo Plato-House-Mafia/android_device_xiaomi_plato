@@ -1,0 +1,10 @@
+/(vendor|system/vendor)/bin/hw/vendor\.lineage\.health-service\.default u:object_r:hal_lineage_health_default_exec:s0
+
+# Mali R54 loads this dependency directly from vendor/lib64.
+/vendor/lib64/libmtk_mali_user\.so u:object_r:same_process_hal_file:s0
+
+# AIDL Power HAL
+/vendor/bin/hw/android\.hardware\.power-service\.lineage-libperfmgr u:object_r:hal_power_default_exec:s0
+
+# AIDL Lights HAL
+/vendor/bin/hw/android\.hardware\.light-service\.lineage u:object_r:hal_light_default_exec:s0

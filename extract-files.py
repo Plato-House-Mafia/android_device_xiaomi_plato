@@ -43,6 +43,10 @@ lib_fixups: lib_fixups_user_type = {
 }
 
 blob_fixups: blob_fixups_user_type = {
+    'vendor/lib64/mt6895/libcam.hal3a.v3.sensor.v4l2.so': blob_fixup()
+        .binary_regex_replace(b'rgbw\\.fft\\.dump\x00', b'vendor.rgbw.d\x00')
+        .binary_regex_replace(b'rgbw\\.fft\\.samplerate\x00', b'vendor.rgbw.rate\x00\x00\x00\x00')
+        .binary_regex_replace(b'rgbw\\.rawdata\\.dump\x00', b'vendor.rgbw.raw\x00\x00\x00'),
     'vendor/bin/mi_thermald': blob_fixup()
         .binary_regex_replace(b'%d/on', b'%d/..'),
     'vendor/etc/sensors/hals.conf': blob_fixup()

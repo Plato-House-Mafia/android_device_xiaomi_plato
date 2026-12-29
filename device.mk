@@ -15,15 +15,14 @@ PRODUCT_COPY_FILES += \
 $(call inherit-product-if-exists, device/xiaomi/plato-miuicamera/device.mk)
 
 # Display
+PRODUCT_COPY_FILES += $(LOCAL_PATH)/configs/task_profiles.json:$(TARGET_COPY_OUT_VENDOR)/etc/task_profiles.json
 $(call soong_config_set_bool,surfaceflinger,register_displayservice,true)
 
 # Fingerprint
 TARGET_HAS_UDFPS := true
 
-# The allocator needs the plato kernel backport of MADV_DONTNEED_LOCKED.
+# GrapheneOS init.rc sets vm.max_map_count for guarded allocations.
 $(call soong_config_set_bool,bionic,use_hardened_malloc,true)
-PRODUCT_COPY_FILES += \
-    $(LOCAL_PATH)/init/init.plato.allocator.rc:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/init/init.plato.allocator.rc
 
 # NFC
 PRODUCT_PACKAGES += \
@@ -78,3 +77,7 @@ $(call inherit-product, device/xiaomi/mt6895-common/mt6895.mk)
 
 # Inherit the proprietary files
 $(call inherit-product, vendor/xiaomi/plato/plato-vendor.mk)
+
+# RHPorts Mali r54p1 for Plato (@Raphraphan)
+PRODUCT_PACKAGES += libmtk_mali_user libMEOW_mfrc_ext
+PRODUCT_COPY_FILES += vendor/xiaomi/mt6895-common/r54/vendor/etc/mali_platform.config:$(TARGET_COPY_OUT_VENDOR)/etc/mali_platform.config
